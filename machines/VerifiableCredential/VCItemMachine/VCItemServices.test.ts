@@ -146,12 +146,23 @@ describe('VCItemServices', () => {
     expect(result).toEqual({display: []});
   });
 
-  it('verifyCredential returns verification result', async () => {
+  it('verifyCredential returns verification result including suspension status', async () => {
+    const {verifyCredentialData} = require('../../../shared/openId4VCI/Utils');
+
+    verifyCredentialData.mockResolvedValueOnce({
+      isVerified: true,
+      isSuspended: true,
+      verificationMessage: '',
+      verificationErrorCode: '',
+    });
+
     const result = await services.verifyCredential({
       verifiableCredential: {credential: 'cred-data'},
       selectedCredentialType: {format: 'ldp_vc'},
     });
+
     expect(result.isVerified).toBe(true);
+    expect(result.isSuspended).toBe(true);
   });
 
   it('isUserSignedAlready is a service definition', async () => {

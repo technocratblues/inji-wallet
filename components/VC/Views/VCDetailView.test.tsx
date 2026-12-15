@@ -193,6 +193,35 @@ describe('VCDetailView', () => {
     isActivationNeeded.mockReturnValue(false);
   });
 
+  it('should not show the activation section for a suspended VC', () => {
+    const {isActivationNeeded} = require('../../../shared/openId4VCI/Utils');
+    isActivationNeeded.mockReturnValue(true);
+
+    const {queryByText} = render(
+      <VCDetailView
+        {...defaultProps}
+        vcHasImage={true}
+        walletBindingResponse={null}
+        verifiableCredentialData={{
+          face: undefined,
+          vcMetadata: {
+            format: 'ldp_vc',
+            issuerHost: 'test',
+            isExpired: false,
+            isSuspended: true,
+            isVerified: true,
+          },
+          issuer: 'test-issuer',
+        }}
+      />,
+    );
+
+    expect(queryByText('offlineAuthDisabledHeader')).toBeNull();
+    expect(queryByText('enableVerification')).toBeNull();
+
+    isActivationNeeded.mockReturnValue(false);
+  });
+
   it('should show wallet activated section when walletBindingResponse exists', () => {
     const {isActivationNeeded} = require('../../../shared/openId4VCI/Utils');
     isActivationNeeded.mockReturnValue(true);

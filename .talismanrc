@@ -1,4 +1,10 @@
 fileignoreconfig:
+- filename: components/VC/Views/VCCardViewContent.tsx
+  checksum: 4b23e61aec1024ee1f053a3d461e44dff85c8358a262763fa0c624259672f93a
+- filename: components/VC/common/StatusInfoModal.test.tsx
+  checksum: 1f3163d2cc03104ee103a581b47832f17bc8a0419a850ffb3cbb657ba2f28d99
+- filename: machines/VerifiableCredential/VCItemMachine/VCItemActions.test.ts
+  checksum: 982494d71e2ddb3aa3aff0d263dce1a6173775c0f406d8b9916b9b4cb6eeb1ef
 
 - filename: components/VC/common/StatusInfoModal.tsx
   checksum: 5db61aa419e0c1c70b067993272da93822917daa55523371fc196022bd7c25a3

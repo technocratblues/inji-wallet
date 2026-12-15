@@ -62,6 +62,7 @@ import Logomark from '../../assets/Logomark.svg';
 import StatusValidIcon from '../../assets/Status_Valid_Icon.svg';
 import StatusPendingIcon from '../../assets/Status_Pending_Icon.svg';
 import StatusExpiredIcon from '../../assets/Status_Expired_Icon.svg';
+import StatusSuspendedIcon from '../../assets/StatusSuspendedIcon.svg';
 import StatusRevokedIcon from '../../assets/Status_Revoked_Icon.svg';
 import WalletActivatedIcon from '../../assets/Wallet_Activated_Icon.svg';
 import WalletUnActivatedIcon from '../../assets/Wallet_UnActivated_Icon.svg';
@@ -673,6 +674,16 @@ export class SvgImage {
         width={width}
         height={height}
         {...testIDProps('statusRevokedIcon')}
+      />
+    );
+  }
+
+  static statusSuspendedIcon(width = 24, height = 24) {
+    return (
+      <StatusSuspendedIcon
+        width={width}
+        height={height}
+        {...testIDProps('statusSuspendedIcon')}
       />
     );
   }

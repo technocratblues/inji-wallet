@@ -1,6 +1,7 @@
 import React from 'react';
 import {render, fireEvent} from '@testing-library/react-native';
 import {StatusInfoModal} from './StatusInfoModal';
+import {SvgImage} from '../../ui/svg';
 
 jest.mock('../../ui/svg', () => ({
   SvgImage: {
@@ -8,11 +9,12 @@ jest.mock('../../ui/svg', () => ({
     statusPendingIcon: () => 'PendingIcon',
     statusExpiredIcon: () => 'ExpiredIcon',
     statusRevokedIcon: () => 'RevokedIcon',
+    statusSuspendedIcon: jest.fn(() => 'SuspendedIcon'),
   },
 }));
 
 jest.mock('./VCUtils', () => ({
-  VC_STATUS_KEYS: ['valid', 'pending', 'expired', 'revoked'],
+  VC_STATUS_KEYS: ['valid', 'pending', 'expired', 'suspended', 'revoked'],
 }));
 
 jest.mock('../../../shared/commonUtil', () => ({
@@ -45,5 +47,10 @@ describe('StatusInfoModal', () => {
     );
     fireEvent.press(getByTestId('closeStatusInfoModal'));
     expect(onClose).toHaveBeenCalled();
+  });
+
+  it('should show the suspended status with its icon', () => {
+    render(<StatusInfoModal {...defaultProps} />);
+    expect(SvgImage.statusSuspendedIcon).toHaveBeenCalledWith(20, 20);
   });
 });

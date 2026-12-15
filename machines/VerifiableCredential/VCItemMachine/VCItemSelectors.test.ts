@@ -136,6 +136,7 @@ describe('VCItemSelectors', () => {
             id: 'vc-001',
             issuer: 'Test Issuer',
             format: 'ldp_vc',
+            isSuspended: true,
           },
           verifiableCredential: {
             credential: {
@@ -157,6 +158,7 @@ describe('VCItemSelectors', () => {
       expect(result.issuerLogo).toBe('https://example.com/logo.png');
       expect(result.wellKnown).toBe('https://example.com/.well-known');
       expect(result.credentialConfigurationId).toBe('config-123');
+      expect(result.vcMetadata.isSuspended).toBe(true);
     });
   });
 

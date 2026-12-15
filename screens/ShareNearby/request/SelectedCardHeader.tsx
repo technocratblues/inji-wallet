@@ -40,6 +40,10 @@ export function SelectedCardHeader({
         <Text weight="semibold" style={reviewStyles.expiredChip}>
           {t('request.expiredBadge')}
         </Text>
+      ) : selectedCandidate?.vc.vcMetadata.isSuspended ? (
+        <Text weight="semibold" style={reviewStyles.expiredChip}>
+          {t('request.suspendedBadge')}
+        </Text>
       ) : (
         <Text weight="semibold" style={reviewStyles.countChip}>
           {t('request.detailCount', {count: requestedCount})}

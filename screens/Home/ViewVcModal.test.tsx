@@ -39,9 +39,13 @@ jest.mock('../../components/BannerNotificationContainer', () => ({
   BannerNotificationContainer: () => null,
 }));
 
+const mockBannerMessage = jest.fn();
+
 jest.mock('../../components/BannerNotification', () => ({
-  BannerNotification: () => null,
-  BannerStatus: {},
+  BannerNotification: (props: any) => {
+    mockBannerMessage(props.message);
+    return null;
+  },
 }));
 
 jest.mock('../../components/HelpScreen', () => ({
@@ -299,6 +303,63 @@ describe('ViewVcModal', () => {
     };
     const {toJSON} = render(<ViewVcModal {...defaultProps} />);
     expect(toJSON()).toMatchSnapshot();
+  });
+
+  it('should use the suspended banner message for a suspended VC', () => {
+    mockBannerMessage.mockClear();
+    mockViewVcOverrides = {
+      showVerificationStatusBanner: true,
+      verificationStatus: {
+        statusType: 'valid',
+        isRevoked: 'FALSE',
+        isExpired: false,
+        isSuspended: true,
+        vcType: 'Test',
+        vcNumber: '123',
+      },
+    };
+    render(<ViewVcModal {...defaultProps} />);
+    expect(mockBannerMessage).toHaveBeenCalledWith(
+      expect.stringMatching(/suspended/i),
+    );
+  });
+
+  it('should use the revoked banner message when revoked and suspended', () => {
+    mockBannerMessage.mockClear();
+    mockViewVcOverrides = {
+      showVerificationStatusBanner: true,
+      verificationStatus: {
+        statusType: 'revoked',
+        isRevoked: 'TRUE',
+        isExpired: false,
+        isSuspended: true,
+        vcType: 'Test',
+        vcNumber: '123',
+      },
+    };
+    render(<ViewVcModal {...defaultProps} />);
+    expect(mockBannerMessage).toHaveBeenCalledWith(
+      expect.stringMatching(/revoked/i),
+    );
+  });
+
+  it('should use the expired banner message when expired and suspended', () => {
+    mockBannerMessage.mockClear();
+    mockViewVcOverrides = {
+      showVerificationStatusBanner: true,
+      verificationStatus: {
+        statusType: 'expired',
+        isRevoked: 'FALSE',
+        isExpired: true,
+        isSuspended: true,
+        vcType: 'Test',
+        vcNumber: '123',
+      },
+    };
+    render(<ViewVcModal {...defaultProps} />);
+    expect(mockBannerMessage).toHaveBeenCalledWith(
+      expect.stringMatching(/expired/i),
+    );
   });
 
   it('should render with verification completed', () => {

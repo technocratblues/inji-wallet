@@ -328,7 +328,8 @@ export const VCDetailView: React.FC<VCItemDetailsProps> = (
         )}
       </Column>
       {props.vcHasImage &&
-        !props.verifiableCredentialData?.vcMetadata.isExpired && (
+        !props.verifiableCredentialData?.vcMetadata.isExpired &&
+        !props.verifiableCredentialData?.vcMetadata.isSuspended && (
           <View
             style={{
               position: 'relative',

@@ -195,6 +195,28 @@ describe('VCCardViewContent', () => {
     expect(isActivationNeeded).not.toHaveBeenCalled();
   });
 
+  it('should not show activation icons for a suspended VC', () => {
+    const {isActivationNeeded} = require('../../../shared/openId4VCI/Utils');
+    isActivationNeeded.mockReturnValue(true);
+
+    const {toJSON} = render(
+      <VCCardViewContent
+        {...defaultProps}
+        walletBindingResponse={null}
+        verifiableCredentialData={{
+          face: undefined,
+          vcMetadata: {isExpired: false, isSuspended: true, format: 'ldp_vc'},
+        }}
+      />,
+    );
+
+    const tree = JSON.stringify(toJSON());
+    expect(tree).not.toContain('WalletUnActivated');
+    expect(tree).not.toContain('WalletActivated');
+
+    isActivationNeeded.mockReturnValue(false);
+  });
+
   it('should render with isInitialLaunch true', () => {
     const {toJSON} = render(
       <VCCardViewContent {...defaultProps} isInitialLaunch={true} />,

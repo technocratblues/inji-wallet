@@ -130,6 +130,43 @@ describe('kebabMenuUtils', () => {
     expect(activationItem).toBeUndefined();
   });
 
+  it('should not offer share, share with selfie or activation when VC is suspended', () => {
+    const props = {
+      ...baseProps,
+      vcMetadata: {
+        ...baseProps.vcMetadata,
+        isVerified: true,
+        isSuspended: true,
+        issuer: 'Mosip',
+      },
+      vcHasImage: true,
+    };
+    const testIds = getKebabMenuOptions(props).map(item => item.testID);
+
+    expect(testIds).not.toContain('shareVcFromKebab');
+    expect(testIds).not.toContain('shareVcWithSelfieFromKebab');
+    expect(testIds).not.toContain('pendingActivationOrActivated');
+  });
+
+  it('should keep pin, activity log, reverify and remove when VC is suspended', () => {
+    const props = {
+      ...baseProps,
+      vcMetadata: {
+        ...baseProps.vcMetadata,
+        isVerified: true,
+        isSuspended: true,
+      },
+    };
+    const testIds = getKebabMenuOptions(props).map(item => item.testID);
+
+    expect(testIds).toEqual([
+      'pinOrUnPinCard',
+      'viewActivityLog',
+      'reverify',
+      'removeFromWallet',
+    ]);
+  });
+
   it('should show activation disabled label when wallet binding missing for Mosip issuer', () => {
     (useKebabPopUp as jest.Mock).mockReturnValue({
       SELECT_VC_ITEM: jest.fn(),
