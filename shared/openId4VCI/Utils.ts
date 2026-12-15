@@ -58,6 +58,7 @@ export function getVcVerificationDetails(
     statusType: statusType,
     isRevoked: vcMetadata.isRevoked,
     isExpired: vcMetadata.isExpired,
+    isSuspended: vcMetadata.isSuspended ?? false,
     vcType: credentialType,
   };
 }

@@ -254,4 +254,68 @@ describe('restoreData', () => {
     // VC should still be stored even if expired
     expect(mockStorageSetItem).toHaveBeenCalled();
   });
+
+  describe('suspended status', () => {
+    const backupWithOneVc = (myVcsMetadata: Record<string, any> = {}) =>
+      JSON.stringify({
+        VC_Records: {
+          VC_req1_1: {
+            vcMetadata: {requestId: 'req1', timestamp: '1', format: 'ldp_vc'},
+            verifiableCredential: {credential: {id: 'c1'}},
+          },
+        },
+        dataFromDB: {
+          myVCs: [{requestId: 'req1', timestamp: '1', ...myVcsMetadata}],
+        },
+      });
+
+    const restoredMyVcs = () => {
+      const call = mockStorageSetItem.mock.calls.find(
+        (c: any) => c[0] === 'myVCs',
+      ) as any;
+      return JSON.parse(call[1]).filter((m: any) => m.requestId === 'req1');
+    };
+
+    it('should store isSuspended as true for a suspended VC', async () => {
+      const {verifyCredentialData} = require('../openId4VCI/Utils');
+      verifyCredentialData.mockResolvedValue({
+        isVerified: true,
+        isRevoked: 'FALSE',
+        isSuspended: true,
+        verificationErrorCode: '',
+      });
+
+      await loadBackupData(backupWithOneVc(), 'key');
+
+      expect(restoredMyVcs()[0].isSuspended).toBe(true);
+    });
+
+    it('should clear isSuspended when the issuer has lifted the suspension', async () => {
+      const {verifyCredentialData} = require('../openId4VCI/Utils');
+      verifyCredentialData.mockResolvedValue({
+        isVerified: true,
+        isRevoked: 'FALSE',
+        isSuspended: false,
+        verificationErrorCode: '',
+      });
+
+      // the backup still says suspended, but the new verification result wins
+      await loadBackupData(backupWithOneVc({isSuspended: true}), 'key');
+
+      expect(restoredMyVcs()[0].isSuspended).toBe(false);
+    });
+
+    it('should default isSuspended to false when the result has no value', async () => {
+      const {verifyCredentialData} = require('../openId4VCI/Utils');
+      verifyCredentialData.mockResolvedValue({
+        isVerified: true,
+        isRevoked: 'FALSE',
+        verificationErrorCode: '',
+      });
+
+      await loadBackupData(backupWithOneVc({isSuspended: true}), 'key');
+
+      expect(restoredMyVcs()[0].isSuspended).toBe(false);
+    });
+  });
 });

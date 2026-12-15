@@ -269,6 +269,7 @@ describe('scan mdoc integration', () => {
           format: 'mso_mdoc',
           isExpired: false,
           isRevoked: 'FALSE',
+          isSuspended: false,
         },
         verifiableCredential: {
           processedCredential: {

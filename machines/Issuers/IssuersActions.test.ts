@@ -263,19 +263,41 @@ describe('IssuersActions', () => {
   });
 
   describe('assignment callbacks', () => {
-    it('setVerificationResult creates VCMetadata with isVerified true', () => {
+    it('setVerificationResult creates VCMetadata with isVerified true and defaults isSuspended to false', () => {
       const asg = actions.setVerificationResult.assignment;
       const result = asg.vcMetadata(
         {vcMetadata: {id: '1'}},
         {data: {verificationErrorCode: 'other', isRevoked: 'false'}},
       );
+
       expect(result.isVerified).toBe(true);
+      expect(result.isSuspended).toBe(false);
     });
 
-    it('resetVerificationResult creates VCMetadata with isVerified false', () => {
+    it('setVerificationResult stores isSuspended true', () => {
+      const asg = actions.setVerificationResult.assignment;
+      const result = asg.vcMetadata(
+        {vcMetadata: {id: '1', isSuspended: false}},
+        {
+          data: {
+            verificationErrorCode: 'other',
+            isRevoked: 'false',
+            isSuspended: true,
+          },
+        },
+      );
+
+      expect(result.isSuspended).toBe(true);
+    });
+
+    it('resetVerificationResult resets isSuspended to false', () => {
       const asg = actions.resetVerificationResult.assignment;
-      const result = asg.vcMetadata({vcMetadata: {id: '1'}});
+      const result = asg.vcMetadata({
+        vcMetadata: {id: '1', isSuspended: true},
+      });
+
       expect(result.isVerified).toBe(false);
+      expect(result.isSuspended).toBe(false);
     });
 
     it('setIssuers extracts from event.data', () => {

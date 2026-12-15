@@ -35,28 +35,28 @@ import {ClaimVisibility, flattenSdJwt} from '../common/VCProcessor';
 import {VCFormat} from '../../../shared/VCFormat';
 
 export const VCCardViewContent: React.FC<VCItemContentProps> = ({
-                                                                  isPinned = false,
-                                                                  credential,
-                                                                  verifiableCredentialData,
-                                                                  wellknown,
-                                                                  selectable,
-                                                                  selected,
-                                                                  disableSelection = false,
-                                                                  minimalDisclosure,
-                                                                  selectionType = CheckboxSelectionType.SINGLE,
-                                                                  service,
-                                                                  onPress,
-                                                                  flow,
-                                                                  walletBindingResponse,
-                                                                  KEBAB_POPUP,
-                                                                  DISMISS,
-                                                                  isKebabPopUp,
-                                                                  vcMetadata,
-                                                                  isInitialLaunch,
-                                                                  claimsPath,
-                                                                  onDisclosuresChange,
-                                                                  issuerName,
-                                                                }) => {
+  isPinned = false,
+  credential,
+  verifiableCredentialData,
+  wellknown,
+  selectable,
+  selected,
+  disableSelection = false,
+  minimalDisclosure,
+  selectionType = CheckboxSelectionType.SINGLE,
+  service,
+  onPress,
+  flow,
+  walletBindingResponse,
+  KEBAB_POPUP,
+  DISMISS,
+  isKebabPopUp,
+  vcMetadata,
+  isInitialLaunch,
+  claimsPath,
+  onDisclosuresChange,
+  issuerName,
+}) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const [selectedFields, setSelectedFields] = useState<Record<string, boolean>>(
     {},
@@ -109,14 +109,14 @@ export const VCCardViewContent: React.FC<VCItemContentProps> = ({
       React.SetStateAction<Record<string, boolean>>
     >;
   }> = ({
-          name,
-          node,
-          fullPath,
-          expandedNodes,
-          setExpandedNodes,
-          selected = undefined,
-          lockSelection = false,
-        }) => {
+    name,
+    node,
+    fullPath,
+    expandedNodes,
+    setExpandedNodes,
+    selected = undefined,
+    lockSelection = false,
+  }) => {
     const isExpanded = expandedNodes[fullPath] || false;
 
     const toggleExpand = () => {
@@ -146,9 +146,12 @@ export const VCCardViewContent: React.FC<VCItemContentProps> = ({
                 disabled={node.visibility === ClaimVisibility.PUBLIC}
               />
             )}
-            <Text weight="semibold"
-                  color={wellknownDisplayProperty.getTextColor(Theme.Colors.Details)}
-                  style={{marginLeft: 8}}>
+            <Text
+              weight="semibold"
+              color={wellknownDisplayProperty.getTextColor(
+                Theme.Colors.Details,
+              )}
+              style={{marginLeft: 8}}>
               {formatKeyLabel(name)}
             </Text>
           </Row>
@@ -311,6 +314,7 @@ export const VCCardViewContent: React.FC<VCItemContentProps> = ({
           {!Object.values(VCItemContainerFlowType).includes(flow) && (
             <>
               {!verifiableCredentialData?.vcMetadata.isExpired &&
+                !verifiableCredentialData?.vcMetadata.isSuspended &&
                 (!walletBindingResponse &&
                 isActivationNeeded(verifiableCredentialData?.issuer)
                   ? SvgImage.walletUnActivatedIcon()
@@ -355,14 +359,26 @@ export const VCCardViewContent: React.FC<VCItemContentProps> = ({
                 }}
               />
               <Column>
-                <Text style={[Theme.Styles.disclosureTitle, {color: wellknownDisplayProperty.getTextColor(
-                    Theme.Colors.Details,
-                  )}]}>
+                <Text
+                  style={[
+                    Theme.Styles.disclosureTitle,
+                    {
+                      color: wellknownDisplayProperty.getTextColor(
+                        Theme.Colors.Details,
+                      ),
+                    },
+                  ]}>
                   {t('SendVPScreen:selectedFieldsTitle')}
                 </Text>
-                <Text style={[Theme.Styles.disclosureSubtitle, {color: wellknownDisplayProperty.getTextColor(
-                    Theme.Colors.Details,
-                  )}]}>
+                <Text
+                  style={[
+                    Theme.Styles.disclosureSubtitle,
+                    {
+                      color: wellknownDisplayProperty.getTextColor(
+                        Theme.Colors.Details,
+                      ),
+                    },
+                  ]}>
                   {t('SendVPScreen:selectedFieldsSubtitle')}
                 </Text>
               </Column>
@@ -388,44 +404,46 @@ export const VCCardViewContent: React.FC<VCItemContentProps> = ({
             <Fragment>
               {claimsPath
                 ? Object.entries(
-                  isMdoc ? flattenMdocClaims(credential, claimsPath) : buildDisclosureTree(
-                    flattenSdJwt({
-                      eligiblePaths: claimsPath,
-                      disclosedKeys: credential.disclosedKeys,
-                      fullResolvedPayload: credential.fullResolvedPayload,
-                    }),
-                  ),
-                ).map(([name, node]: [string, any]) => (
-                  <DisclosureNode
-                    selected={claimsPath ? selected : undefined}
-                    lockSelection={!!claimsPath}
-                    key={name}
-                    name={name}
-                    node={node}
-                    fullPath={name}
-                    expandedNodes={expandedNodes}
-                    setExpandedNodes={setExpandedNodes}
-                  />
-                ))
+                    isMdoc
+                      ? flattenMdocClaims(credential, claimsPath)
+                      : buildDisclosureTree(
+                          flattenSdJwt({
+                            eligiblePaths: claimsPath,
+                            disclosedKeys: credential.disclosedKeys,
+                            fullResolvedPayload: credential.fullResolvedPayload,
+                          }),
+                        ),
+                  ).map(([name, node]: [string, any]) => (
+                    <DisclosureNode
+                      selected={claimsPath ? selected : undefined}
+                      lockSelection={!!claimsPath}
+                      key={name}
+                      name={name}
+                      node={node}
+                      fullPath={name}
+                      expandedNodes={expandedNodes}
+                      setExpandedNodes={setExpandedNodes}
+                    />
+                  ))
                 : Object.entries(
-                  buildDisclosureTreeForDisclosedClaims(
-                    credential.disclosedKeys,
-                  ),
-                ).map(([name, node]) => (
-                  <DisclosureNode
-                    key={name}
-                    name={name}
-                    node={node}
-                    fullPath={name}
-                    expandedNodes={expandedNodes}
-                    setExpandedNodes={setExpandedNodes}
-                  />
-                ))}
+                    buildDisclosureTreeForDisclosedClaims(
+                      credential.disclosedKeys,
+                    ),
+                  ).map(([name, node]) => (
+                    <DisclosureNode
+                      key={name}
+                      name={name}
+                      node={node}
+                      fullPath={name}
+                      expandedNodes={expandedNodes}
+                      setExpandedNodes={setExpandedNodes}
+                    />
+                  ))}
             </Fragment>
           </Column>
         )}
 
-        <WalletBinding service={service} vcMetadata={vcMetadata}/>
+        <WalletBinding service={service} vcMetadata={vcMetadata} />
 
         <RemoveVcWarningOverlay
           testID="removeVcWarningOverlay"
@@ -433,7 +451,7 @@ export const VCCardViewContent: React.FC<VCItemContentProps> = ({
           vcMetadata={vcMetadata}
         />
 
-        <HistoryTab service={service} vcMetadata={vcMetadata}/>
+        <HistoryTab service={service} vcMetadata={vcMetadata} />
       </View>
     </ImageBackground>
   );
@@ -447,7 +465,7 @@ type DisclosureData = {
 };
 
 function buildDisclosureTree(
-  flattened: Record<string, { visibility: ClaimVisibility; value: unknown }>,
+  flattened: Record<string, {visibility: ClaimVisibility; value: unknown}>,
 ): Record<string, DisclosureData> {
   const root: Record<string, DisclosureData> = {};
 
@@ -504,7 +522,9 @@ function flattenMdocClaims(
 
   Object.entries(namespaces).forEach(([namespace, items]: [string, any]) => {
     (items ?? []).forEach((item: any) => {
-      if (!claimsPath.has(JSON.stringify([namespace, item.elementIdentifier]))) {
+      if (
+        !claimsPath.has(JSON.stringify([namespace, item.elementIdentifier]))
+      ) {
         return;
       }
       root[namespace] ||= {

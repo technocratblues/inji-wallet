@@ -522,6 +522,40 @@ describe('mdoc presentation machine', () => {
     expect(flow.prepareMdocForSharing).not.toHaveBeenCalled();
   });
 
+  it('preselects nothing when every matching card is suspended', () => {
+    const suspended = vc('one');
+    suspended.vcMetadata.isSuspended = true;
+    const flow = start([suspended]);
+
+    void flow.callbacks().onRequest(request);
+
+    expect(flow.service.state.context.selection[docType]).toBeUndefined();
+  });
+
+  it('preselects the valid card when a suspended card comes first', () => {
+    const suspended = vc('one');
+    suspended.vcMetadata.isSuspended = true;
+    const flow = start([suspended, vc('two')]);
+
+    void flow.callbacks().onRequest(request);
+
+    expect(flow.service.state.context.selection[docType]).toBe('two');
+  });
+
+  it('blocks a suspended card before preparing a response', () => {
+    const card = vc();
+    card.vcMetadata.isSuspended = true;
+    const flow = start([card]);
+    void flow.callbacks().onRequest(request);
+
+    flow.service.send('SHARE');
+
+    expect(flow.service.state.matches('presenting.reviewingRequest')).toBe(
+      true,
+    );
+    expect(flow.prepareMdocForSharing).not.toHaveBeenCalled();
+  });
+
   it('lets the holder share an expired card, as design frame 37 allows', async () => {
     const card = vc();
     card.vcMetadata.isExpired = true;

@@ -37,11 +37,15 @@ export function CardChoices({
         const isShareable = isShareableCandidate(candidate);
         const cardTitle = cardMetadata.credentialType;
         const issuerLabel = getIssuerLabel(candidate);
-        const statusLabel = !isShareable
-          ? t('request.revokedCard')
-          : cardMetadata.isExpired
-          ? t('request.expiredBadge')
-          : undefined;
+
+        const statusLabel =
+          cardMetadata.isRevoked === 'TRUE'
+            ? t('request.revokedCard')
+            : cardMetadata.isSuspended
+            ? t('request.suspendedBadge')
+            : cardMetadata.isExpired
+            ? t('request.expiredBadge')
+            : undefined;
         return (
           <Checkbox
             key={cardMetadata.id}
@@ -71,14 +75,8 @@ export function CardChoices({
                   {issuerLabel ? (
                     <Text style={styles.small}>{issuerLabel}</Text>
                   ) : null}
-                  {!isShareable ? (
-                    <Text style={styles.small}>{t('request.revokedCard')}</Text>
-                  ) : (
-                    cardMetadata.isExpired && (
-                      <Text style={[styles.small, reviewStyles.expiredText]}>
-                        {t('request.expiredBadge')}
-                      </Text>
-                    )
+                  {statusLabel && (
+                    <Text style={styles.small}>{statusLabel}</Text>
                   )}
                 </View>
               </>

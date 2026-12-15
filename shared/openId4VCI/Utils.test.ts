@@ -516,6 +516,7 @@ describe('openId4VCI Utils', () => {
       expect(result.statusType).toBe('valid');
       expect(result.isRevoked).toBe(false);
       expect(result.isExpired).toBe(false);
+      expect(result.isSuspended).toBe(false);
       expect(result.vcType).toBe('NationalID');
     });
 
@@ -537,6 +538,19 @@ describe('openId4VCI Utils', () => {
       } as any;
       const result = getVcVerificationDetails('expired', vcMetadata);
       expect(result.isExpired).toBe(true);
+    });
+
+    it('should handle suspended credential', () => {
+      const vcMetadata = {
+        credentialType: 'NationalID',
+        isRevoked: false,
+        isExpired: false,
+        isSuspended: true,
+      } as any;
+
+      const result = getVcVerificationDetails('suspended', vcMetadata);
+
+      expect(result.isSuspended).toBe(true);
     });
   });
 

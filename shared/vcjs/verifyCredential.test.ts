@@ -180,6 +180,49 @@ describe('shared/vcjs/verifyCredential', () => {
     });
   });
 
+  describe('checkIsStatusSuspended', () => {
+    it('should return true when credential is suspended', () => {
+      const {checkIsStatusSuspended} = require('./verifyCredential');
+
+      const result = checkIsStatusSuspended({
+        suspension: {isValid: false},
+      });
+
+      expect(result).toBe(true);
+    });
+
+    it('should return false when credential is revoked but not suspended', () => {
+      const {checkIsStatusSuspended} = require('./verifyCredential');
+
+      const result = checkIsStatusSuspended({
+        revocation: {isValid: false},
+      });
+
+      expect(result).toBe(false);
+    });
+
+    it('should return false when suspension check has an error', () => {
+      const {checkIsStatusSuspended} = require('./verifyCredential');
+
+      const result = checkIsStatusSuspended({
+        suspension: {
+          isValid: false,
+          error: {code: 'ERR', message: 'Network error'},
+        },
+      });
+
+      expect(result).toBe(false);
+    });
+
+    it('should return false when suspension status is missing', () => {
+      const {checkIsStatusSuspended} = require('./verifyCredential');
+
+      const result = checkIsStatusSuspended({});
+
+      expect(result).toBe(false);
+    });
+  });
+
   describe('verifyCredential', () => {
     it('returns success for iOS with mso_mdoc format', async () => {
       const {isIOS, isAndroid} = require('../constants');

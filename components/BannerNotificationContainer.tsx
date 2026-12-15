@@ -186,6 +186,7 @@ export type vcVerificationBannerDetails = {
   statusType: BannerStatus;
   isRevoked: RevocationStatusType;
   isExpired: boolean;
+  isSuspended: boolean;
   vcType: string;
 };
 

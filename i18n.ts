@@ -33,7 +33,7 @@ i18next
     compatibilityJSON: 'v3',
     resources,
     lng: getLanguageCode(locale),
-    fallbackLng: getLanguageCode,
+    fallbackLng: 'en',
     supportedLngs: Object.keys(SUPPORTED_LANGUAGES),
   })
   .then(async () => {

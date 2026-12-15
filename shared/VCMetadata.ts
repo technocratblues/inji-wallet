@@ -33,6 +33,7 @@ export class VCMetadata {
   format: string = '';
   isExpired: boolean = false;
   isRevoked: RevocationStatusType = RevocationStatus.FALSE;
+  isSuspended: boolean = false;
 
   downloadKeyType: string = '';
   credentialType: string = '';
@@ -52,6 +53,7 @@ export class VCMetadata {
     format = '',
     downloadKeyType = '',
     isExpired = false,
+    isSuspended = false,
     isRevoked = RevocationStatus.FALSE,
     credentialType = '',
     issuerHost = '',
@@ -69,6 +71,7 @@ export class VCMetadata {
     this.format = format;
     this.downloadKeyType = downloadKeyType;
     this.isExpired = isExpired;
+    this.isSuspended = isSuspended;
     this.isRevoked = isRevoked;
     this.credentialType = credentialType;
     this.issuerHost = issuerHost;
@@ -88,6 +91,7 @@ export class VCMetadata {
       timestamp: vc.vcMetadata ? vc.vcMetadata.timestamp : vc.timestamp,
       isVerified: vc.isVerified,
       isExpired: vc.isExpired,
+      isSuspended: vc.isSuspended ?? false,
       isRevoked: vc.isRevoked,
       mosipIndividualId: vc.mosipIndividualId
         ? vc.mosipIndividualId
@@ -123,9 +127,9 @@ export class VCMetadata {
   // Used for mmkv storage purposes and as a key for components and vc maps
   // Update VC_ITEM_STORE_KEY_REGEX in case of changes in vckey
   getVcKey(): string {
-      return this.timestamp !== ''
-        ? `${VC_KEY_PREFIX}_${this.timestamp}_${this.id}`
-        : `${VC_KEY_PREFIX}_${this.id}`;
+    return this.timestamp !== ''
+      ? `${VC_KEY_PREFIX}_${this.timestamp}_${this.id}`
+      : `${VC_KEY_PREFIX}_${this.id}`;
   }
 
   equals(other: VCMetadata): boolean {
@@ -169,6 +173,7 @@ export const getVCMetadata = (context: object, keyType: string) => {
     timestamp: context.timestamp ?? '',
     isVerified: context.vcMetadata.isVerified ?? false,
     isExpired: context.vcMetadata.isExpired ?? false,
+    isSuspended: context.vcMetadata.isSuspended ?? false,
     isRevoked: context.vcMetadata.isRevoked ?? RevocationStatus.FALSE,
     lastKnownStatusTimestamp: context.vcMetadata.lastKnownStatusTimestamp ?? '',
     mosipIndividualId: getMosipIndividualId(

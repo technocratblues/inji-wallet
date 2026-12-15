@@ -72,6 +72,16 @@ export function RequestedDetails({
           </Text>
         </View>
       )}
+      {!selectedCandidate?.vc.vcMetadata.isExpired &&
+        selectedCandidate?.vc.vcMetadata.isSuspended && (
+          <View style={reviewStyles.expiredPanel}>
+            <Warning width={16} height={16} />
+            <Text
+              style={[styles.small, styles.flexible, reviewStyles.expiredText]}>
+              {t('request.suspendedWarning')}
+            </Text>
+          </View>
+        )}
       {documentMatch.noMatch ? (
         <View style={styles.inset}>
           <Text style={styles.body}>{t('request.noMatch')}</Text>

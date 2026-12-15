@@ -196,11 +196,15 @@ async function handleVcVerifierResponse(
     const isRevoked = await checkIsStatusRevoked(
       verificationResult.credentialStatus,
     );
+    const isSuspended = checkIsStatusSuspended(
+      verificationResult.credentialStatus,
+    );
     return {
       isVerified: verificationResult.verificationStatus,
       verificationMessage: verificationResult.verificationMessage,
       verificationErrorCode: verificationResult.verificationErrorCode,
       isRevoked: isRevoked,
+      isSuspended: isSuspended,
     };
   } catch (error) {
     console.error(
@@ -229,6 +233,16 @@ const handleStatusListVCVerification = (
     );
   }
 };
+
+export function checkIsStatusSuspended(
+  vcStatus: Record<string, CredentialStatusResult>,
+): boolean {
+  const suspensionStatus = vcStatus?.['suspension'];
+
+  return (
+    !!suspensionStatus && !suspensionStatus.isValid && !suspensionStatus.error
+  );
+}
 
 export async function checkIsStatusRevoked(
   vcStatus: Record<string, CredentialStatusResult>,
@@ -302,6 +316,7 @@ export interface VerificationResult {
   verificationMessage: string;
   verificationErrorCode: string;
   isRevoked?: RevocationStatusType;
+  isSuspended?: boolean;
 }
 
 //TODO: Implement status list VC verification for iOS.

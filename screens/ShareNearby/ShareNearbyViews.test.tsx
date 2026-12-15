@@ -1165,6 +1165,42 @@ describe('Complete-request consent', () => {
     expect(props.onSelectCard).toHaveBeenCalledWith(docType, 'expired');
   });
 
+  it('shows the suspended badge and prevents selecting a suspended card', () => {
+    const suspended = credential('suspended');
+    suspended.vcMetadata.isSuspended = true;
+
+    const screen = render(
+      <MdocRequestReview
+        {...props}
+        matches={matchRequest(request, [suspended, credential('valid')])}
+      />,
+    );
+
+    expect(screen.getByText('request.suspendedBadge')).toBeOnTheScreen();
+
+    fireEvent.press(screen.getAllByRole('radio')[0]);
+
+    expect(props.onSelectCard).not.toHaveBeenCalled();
+  });
+
+  it('shows the suspension warning for a selected suspended card', () => {
+    const suspended = credential('suspended');
+    suspended.vcMetadata.isSuspended = true;
+
+    const screen = render(
+      <MdocRequestReview
+        {...props}
+        selection={{[docType]: 'suspended'}}
+        matches={matchRequest(request, [suspended])}
+      />,
+    );
+
+    expect(screen.getByText('request.suspendedBadge')).toBeOnTheScreen();
+    expect(screen.getByText('request.suspendedWarning')).toBeOnTheScreen();
+    expect(screen.queryByText('request.revokedCard')).toBeNull();
+    expect(screen.queryByText('request.expiredWarning')).toBeNull();
+  });
+
   it('warns that the verifier will see an expired card, with the date it expired', () => {
     const expired = credential('expired', true);
     (expired.verifiableCredential as any).processedCredential.issuerAuth[2] = {

@@ -19,6 +19,7 @@ jest.mock('./ui/svg', () => ({
     statusPendingIcon: () => 'StatusPendingIcon',
     statusExpiredIcon: () => 'StatusExpiredIcon',
     statusRevokedIcon: () => 'StatusRevokedIcon',
+    statusSuspendedIcon: () => 'StatusSuspendedIcon',
   },
 }));
 
@@ -110,6 +111,65 @@ describe('VCVerification Component', () => {
       isVerified: true,
       isExpired: false,
       isRevoked: 'UNDETERMINED',
+    });
+
+    const {getByText} = render(
+      <VCVerification vcMetadata={vcMetadata} display={mockDisplay} />,
+    );
+
+    expect(getByText('pending')).toBeTruthy();
+  });
+
+  it('should render for suspended credential', () => {
+    const vcMetadata = new VCMetadata({
+      isVerified: true,
+      isExpired: false,
+      isSuspended: true,
+    });
+
+    const {getByText} = render(
+      <VCVerification vcMetadata={vcMetadata} display={mockDisplay} />,
+    );
+
+    expect(getByText('suspended')).toBeTruthy();
+  });
+
+  it('should show revoked when the credential is both revoked and suspended', () => {
+    const vcMetadata = new VCMetadata({
+      isVerified: true,
+      isExpired: false,
+      isRevoked: 'TRUE',
+      isSuspended: true,
+    });
+
+    const {getByText, queryByText} = render(
+      <VCVerification vcMetadata={vcMetadata} display={mockDisplay} />,
+    );
+
+    expect(getByText('revoked')).toBeTruthy();
+    expect(queryByText('suspended')).toBeNull();
+  });
+
+  it('should show expired when the credential is both expired and suspended', () => {
+    const vcMetadata = new VCMetadata({
+      isVerified: true,
+      isExpired: true,
+      isSuspended: true,
+    });
+
+    const {getByText, queryByText} = render(
+      <VCVerification vcMetadata={vcMetadata} display={mockDisplay} />,
+    );
+
+    expect(getByText('expired')).toBeTruthy();
+    expect(queryByText('suspended')).toBeNull();
+  });
+
+  it('should show pending when the credential is not verified, even if suspended', () => {
+    const vcMetadata = new VCMetadata({
+      isVerified: false,
+      isExpired: false,
+      isSuspended: true,
     });
 
     const {getByText} = render(

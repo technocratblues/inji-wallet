@@ -18,6 +18,7 @@ describe('VCMetadata', () => {
       expect(metadata.mosipIndividualId).toBe('');
       expect(metadata.format).toBe('');
       expect(metadata.isExpired).toBe(false);
+      expect(metadata.isSuspended).toBe(false);
     });
 
     it('should create instance with provided values', () => {
@@ -34,6 +35,7 @@ describe('VCMetadata', () => {
         format: 'ldp_vc',
         downloadKeyType: 'ED25519',
         isExpired: false,
+        isSuspended: true,
         credentialType: 'NationalID',
         issuerHost: 'https://test.com',
       });
@@ -50,6 +52,7 @@ describe('VCMetadata', () => {
       expect(metadata.format).toBe('ldp_vc');
       expect(metadata.downloadKeyType).toBe('ED25519');
       expect(metadata.isExpired).toBe(false);
+      expect(metadata.isSuspended).toBe(true);
       expect(metadata.credentialType).toBe('NationalID');
       expect(metadata.issuerHost).toBe('https://test.com');
     });
@@ -62,6 +65,7 @@ describe('VCMetadata', () => {
         requestId: 'req456',
         id: 'vc123',
         issuer: 'Issuer1',
+        isSuspended: true,
         format: VCFormat.ldp_vc,
       };
 
@@ -72,6 +76,7 @@ describe('VCMetadata', () => {
       expect(metadata.id).toBe('vc123');
       expect(metadata.issuer).toBe('Issuer1');
       expect(metadata.format).toBe(VCFormat.ldp_vc);
+      expect(metadata.isSuspended).toBe(true);
     });
 
     it('should use default format if not provided', () => {
@@ -86,6 +91,7 @@ describe('VCMetadata', () => {
       const metadata = VCMetadata.fromVC(vc);
 
       expect(metadata.isPinned).toBe(false);
+      expect(metadata.isSuspended).toBe(false);
     });
   });
 
@@ -299,6 +305,7 @@ describe('getVCMetadata', () => {
       vcMetadata: {
         isVerified: false,
         isExpired: false,
+        isSuspended: true,
       },
       verifiableCredential: null,
       credentialWrapper: {
@@ -316,6 +323,7 @@ describe('getVCMetadata', () => {
     expect(result.timestamp).toBe('1234567890');
     expect(result.downloadKeyType).toBe('ED25519');
     expect(result.format).toBe(VCFormat.ldp_vc);
+    expect(result.isSuspended).toBe(true);
   });
 
   it('should handle credential_issuer when credential_issuer_host is not available', () => {

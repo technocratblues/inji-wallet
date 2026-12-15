@@ -39,9 +39,12 @@ export function countApprovedElements(
   }, 0);
 }
 
-// Revoked cards are blocked; expired cards may be shared with a warning.
+// Revoked and Suspended cards are blocked; expired cards may be shared with a warning.
 export function isShareableCandidate(candidate: MdocCandidate): boolean {
-  return candidate.vc.vcMetadata.isRevoked !== 'TRUE';
+  return (
+    candidate.vc.vcMetadata.isRevoked !== 'TRUE' &&
+    !candidate.vc.vcMetadata.isSuspended
+  );
 }
 
 /**
